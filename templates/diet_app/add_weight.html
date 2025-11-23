@@ -1,17 +1,22 @@
 {% extends 'base.html' %}
-{% block title %}Add Weight Log{% endblock %}
+{% load static %}
+{% block title %}Add Weight - CT-Build{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-body p-5">
-                <h3 class="mb-4"><i class="fas fa-weight"></i> Log Your Weight</h3>
-                <form method="POST">
+<div class="container my-5 content-fade">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card p-4">
+                <h2 class="text-center mb-4">Log Your Weight</h2>
+                <form method="post">
                     {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="btn btn-success w-100">
-                        <i class="fas fa-plus"></i> Add Entry
-                    </button>
+                    <div class="mb-3">
+                        <label for="{{ form.weight.id_for_label }}" class="form-label">Weight (kg)</label>
+                        {{ form.weight }}
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancel</a>
+                    </div>
                 </form>
             </div>
         </div>

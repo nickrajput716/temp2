@@ -1,0 +1,116 @@
+:root {
+    --primary-green: #4CAF50;
+    --light-green: #E8F5E8;
+    --accent-green: #81C784;
+    --dark-green: #2E7D32;
+    --bg-light: #F1F8E9;
+    --text-dark: #2E7D32;
+    --shadow: 0 4px 8px rgba(76, 175, 80, 0.1);
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+}
+
+.dark-theme {
+    --light-green: #1B5E20;
+    --bg-light: #2E7D32;
+    --text-dark: #E8F5E8;
+    --shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+body {
+    background: linear-gradient(135deg, var(--light-green), var(--bg-light));
+    color: var(--text-dark);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    transition: var(--transition);
+    min-height: 100vh;
+}
+
+main {
+    padding: 2rem 0;
+    background-attachment: fixed; /* For full coverage */
+}
+
+.card {
+    border: none;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    background: white;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(76, 175, 80, 0.2);
+}
+
+.btn-primary {
+    background: var(--primary-green);
+    border-color: var(--primary-green);
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+}
+
+.btn-primary:hover {
+    background: var(--accent-green);
+    transform: scale(1.05);
+}
+
+.form-control {
+    border-radius: var(--border-radius);
+    border: 1px solid #C8E6C9;
+    transition: var(--transition);
+}
+
+.form-control:focus {
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 0.2rem rgba(76, 175, 80, 0.25);
+}
+
+.hero {
+    background-size: cover;
+    background-position: center;
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(76, 175, 80, 0.6); /* Overlay for readability */
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: white;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.content-fade {
+    animation: fadeIn 0.6s ease-out;
+}
+
+/* Full-width sections */
+.section-full {
+    padding: 4rem 1rem;
+    margin: 0 -1rem;
+    background: var(--light-green);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .hero { min-height: 40vh; }
+    main { padding: 1rem 0; }
+}

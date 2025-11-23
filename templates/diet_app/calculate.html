@@ -1,152 +1,569 @@
 {% extends 'base.html' %}
 
-{% block title %}Calculate Diet Plan - Smart Diet System{% endblock %}
-
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card">
-            <div class="card-body p-5">
-                <div class="text-center mb-4">
-                    <i class="fas fa-calculator fa-4x text-primary mb-3"></i>
-                    <h2 class="fw-bold">Calculate Your Personalized Diet Plan</h2>
-                    <p class="text-muted">Fill in your details to get AI-powered diet recommendations</p>
-                </div>
-                
-                <form method="POST">
+    <div class="col-lg-10">
+        <!-- Header -->
+        <div class="text-center mb-5" data-aos="fade-down">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="fas fa-calculator text-primary"></i> Calculate Your Diet Plan
+            </h1>
+            <p class="lead text-muted">Answer a few questions and let our AI create your personalized nutrition plan</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container mb-5" data-aos="fade-up">
+            <div class="progress-step active" data-step="1">
+                <div class="progress-icon"><i class="fas fa-user"></i></div>
+                <span class="progress-label">Personal Info</span>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step" data-step="2">
+                <div class="progress-icon"><i class="fas fa-heartbeat"></i></div>
+                <span class="progress-label">Health Metrics</span>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step" data-step="3">
+                <div class="progress-icon"><i class="fas fa-utensils"></i></div>
+                <span class="progress-label">Preferences</span>
+            </div>
+        </div>
+
+        <!-- Calculator Card -->
+        <div class="card calculator-card" data-aos="fade-up" data-aos-delay="200">
+            <div class="card-body p-4 p-lg-5">
+                <form method="POST" id="dietForm">
                     {% csrf_token %}
                     
-                    <div class="row g-4">
-                        <!-- Age and Gender -->
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                <i class="fas fa-birthday-cake"></i> Age *
-                            </label>
-                            <input type="number" name="age" class="form-control form-control-lg" 
-                                   required min="10" max="100" placeholder="25">
+                    <!-- Step 1: Personal Information -->
+                    <div class="form-step active" data-step="1">
+                        <h3 class="mb-4 step-title">
+                            <i class="fas fa-user-circle"></i> Personal Information
+                        </h3>
+                        
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="age" 
+                                           name="age" 
+                                           placeholder="Age" 
+                                           required 
+                                           min="10" 
+                                           max="100">
+                                    <label for="age"><i class="fas fa-birthday-cake me-2"></i>Age</label>
+                                    <div class="form-hint">Enter your age (10-100 years)</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="gender" name="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                    </select>
+                                    <label for="gender"><i class="fas fa-venus-mars me-2"></i>Gender</label>
+                                    <div class="form-hint">Select your biological gender</div>
+                                </div>
+                            </div>
                         </div>
                         
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                <i class="fas fa-venus-mars"></i> Gender *
-                            </label>
-                            <select name="gender" class="form-control form-control-lg" required>
-                                <option value="male">Male</option>
-                                <option value="female">Female</option>
-                            </select>
+                        <div class="step-navigation mt-4">
+                            <button type="button" class="btn btn-primary btn-lg w-100" onclick="nextStep(2)">
+                                Next <i class="fas fa-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Health Metrics -->
+                    <div class="form-step" data-step="2">
+                        <h3 class="mb-4 step-title">
+                            <i class="fas fa-weight"></i> Health Metrics
+                        </h3>
+                        
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="height" 
+                                           name="height" 
+                                           placeholder="Height" 
+                                           required 
+                                           min="100" 
+                                           max="250"
+                                           step="0.1">
+                                    <label for="height"><i class="fas fa-arrows-alt-v me-2"></i>Height (cm)</label>
+                                    <div class="form-hint">Enter your height in centimeters</div>
+                                </div>
+                                <div class="conversion-hint mt-2">
+                                    <small><i class="fas fa-info-circle"></i> 1 foot = 30.48 cm</small>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="weight" 
+                                           name="weight" 
+                                           placeholder="Weight" 
+                                           required 
+                                           min="30" 
+                                           max="200"
+                                           step="0.1">
+                                    <label for="weight"><i class="fas fa-weight me-2"></i>Weight (kg)</label>
+                                    <div class="form-hint">Enter your current weight in kilograms</div>
+                                </div>
+                                <div class="conversion-hint mt-2">
+                                    <small><i class="fas fa-info-circle"></i> 1 pound = 0.45 kg</small>
+                                </div>
+                            </div>
+                            
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <select class="form-select" id="activity_level" name="activity_level" required>
+                                        <option value="">Select Activity Level</option>
+                                        <option value="sedentary">Sedentary (Little to no exercise)</option>
+                                        <option value="light">Lightly Active (1-3 days/week)</option>
+                                        <option value="moderate">Moderately Active (3-5 days/week)</option>
+                                        <option value="veryActive">Very Active (6-7 days/week)</option>
+                                    </select>
+                                    <label for="activity_level"><i class="fas fa-running me-2"></i>Activity Level</label>
+                                    <div class="form-hint">How often do you exercise per week?</div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <select class="form-select" id="goal" name="goal" required>
+                                        <option value="">Select Your Goal</option>
+                                        <option value="lose">Lose Weight (500 cal deficit)</option>
+                                        <option value="maintain">Maintain Weight</option>
+                                        <option value="gain">Gain Weight (500 cal surplus)</option>
+                                    </select>
+                                    <label for="goal"><i class="fas fa-bullseye me-2"></i>Your Goal</label>
+                                    <div class="form-hint">What do you want to achieve?</div>
+                                </div>
+                            </div>
                         </div>
                         
-                        <!-- Height and Weight -->
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                <i class="fas fa-ruler-vertical"></i> Height (cm) *
-                            </label>
-                            <input type="number" name="height" class="form-control form-control-lg" 
-                                   required min="100" max="250" step="0.1" placeholder="170">
-                            <small class="text-muted">Enter your height in centimeters</small>
-                        </div>
-                        
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                <i class="fas fa-weight"></i> Weight (kg) *
-                            </label>
-                            <input type="number" name="weight" class="form-control form-control-lg" 
-                                   required min="30" max="200" step="0.1" placeholder="70">
-                            <small class="text-muted">Enter your weight in kilograms</small>
-                        </div>
-                        
-                        <!-- Activity Level -->
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">
-                                <i class="fas fa-running"></i> Activity Level *
-                            </label>
-                            <select name="activity_level" class="form-control form-control-lg" required>
-                                <option value="sedentary">🪑 Sedentary (little or no exercise)</option>
-                                <option value="light">🚶 Lightly Active (exercise 1-3 days/week)</option>
-                                <option value="moderate" selected>🏃 Moderately Active (exercise 3-5 days/week)</option>
-                                <option value="veryActive">💪 Very Active (exercise 6-7 days/week)</option>
-                            </select>
-                        </div>
-                        
-                        <!-- Goal -->
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">
-                                <i class="fas fa-bullseye"></i> Your Goal *
-                            </label>
-                            <select name="goal" class="form-control form-control-lg" required>
-                                <option value="lose">📉 Lose Weight</option>
-                                <option value="maintain" selected>⚖️ Maintain Weight</option>
-                                <option value="gain">📈 Gain Weight</option>
-                            </select>
-                        </div>
-                        
-                        <!-- Diet Preference -->
-                        <div class="col-12">
-                            <label class="form-label fw-semibold mb-3">
-                                <i class="fas fa-utensils"></i> Diet Preference *
-                            </label>
+                        <div class="step-navigation mt-4">
                             <div class="row g-3">
+                                <div class="col-6">
+                                    <button type="button" class="btn btn-outline-primary btn-lg w-100" onclick="prevStep(1)">
+                                        <i class="fas fa-arrow-left me-2"></i> Back
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button type="button" class="btn btn-primary btn-lg w-100" onclick="nextStep(3)">
+                                        Next <i class="fas fa-arrow-right ms-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Diet Preferences -->
+                    <div class="form-step" data-step="3">
+                        <h3 class="mb-4 step-title">
+                            <i class="fas fa-leaf"></i> Diet Preferences
+                        </h3>
+                        
+                        <div class="diet-type-selection">
+                            <label class="form-label mb-3">Choose Your Diet Type</label>
+                            
+                            <div class="row g-4">
                                 <div class="col-md-4">
                                     <input type="radio" class="btn-check" name="diet_type" id="veg" value="veg" checked>
-                                    <label class="btn btn-outline-success w-100 py-3" for="veg">
-                                        <i class="fas fa-leaf fa-2x mb-2"></i><br>
-                                        <strong>Vegetarian</strong>
+                                    <label class="diet-option vegetarian" for="veg">
+                                        <div class="diet-icon">
+                                            <i class="fas fa-leaf"></i>
+                                        </div>
+                                        <h5>Vegetarian</h5>
+                                        <p class="small mb-0">Plant-based with dairy & eggs</p>
                                     </label>
                                 </div>
                                 
                                 <div class="col-md-4">
                                     <input type="radio" class="btn-check" name="diet_type" id="nonveg" value="nonveg">
-                                    <label class="btn btn-outline-danger w-100 py-3" for="nonveg">
-                                        <i class="fas fa-drumstick-bite fa-2x mb-2"></i><br>
-                                        <strong>Non-Vegetarian</strong>
+                                    <label class="diet-option nonveg" for="nonveg">
+                                        <div class="diet-icon">
+                                            <i class="fas fa-drumstick-bite"></i>
+                                        </div>
+                                        <h5>Non-Vegetarian</h5>
+                                        <p class="small mb-0">Includes meat & seafood</p>
                                     </label>
                                 </div>
                                 
                                 <div class="col-md-4">
                                     <input type="radio" class="btn-check" name="diet_type" id="vegan" value="vegan">
-                                    <label class="btn btn-outline-primary w-100 py-3" for="vegan">
-                                        <i class="fas fa-seedling fa-2x mb-2"></i><br>
-                                        <strong>Vegan</strong>
+                                    <label class="diet-option vegan" for="vegan">
+                                        <div class="diet-icon">
+                                            <i class="fas fa-seedling"></i>
+                                        </div>
+                                        <h5>Vegan</h5>
+                                        <p class="small mb-0">100% plant-based diet</p>
                                     </label>
                                 </div>
                             </div>
                         </div>
-                        
-                        <!-- Submit Button -->
-                        <div class="col-12 mt-4">
-                            <button type="submit" class="btn btn-primary w-100 btn-lg py-3">
-                                <i class="fas fa-magic"></i> Generate My Personalized Diet Plan
-                            </button>
-                        </div>
-                        
-                        {% if not user.is_authenticated %}
-                        <div class="col-12">
-                            <div class="alert alert-info">
-                                <i class="fas fa-info-circle"></i>
-                                <strong>Pro Tip:</strong> 
-                                <a href="{% url 'register' %}" class="alert-link">Register for free</a> 
-                                to save your diet plans and track progress!
+
+                        <!-- Info Box -->
+                        <div class="info-box mt-4">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-lightbulb fa-2x text-warning me-3"></i>
+                                <div>
+                                    <h6 class="mb-2">Did you know?</h6>
+                                    <p class="mb-0 small">Our AI will create a personalized meal plan with breakfast, lunch, dinner, and snacks tailored to your chosen diet type and caloric needs.</p>
+                                </div>
                             </div>
                         </div>
-                        {% endif %}
+                        
+                        <div class="step-navigation mt-4">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <button type="button" class="btn btn-outline-primary btn-lg w-100" onclick="prevStep(2)">
+                                        <i class="fas fa-arrow-left me-2"></i> Back
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button type="submit" class="btn btn-success btn-lg w-100" id="submitBtn">
+                                        <i class="fas fa-magic me-2"></i> Generate Plan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </form>
             </div>
         </div>
-        
-        <!-- Info Box -->
-        <div class="card mt-4">
-            <div class="card-body">
-                <h5 class="fw-bold mb-3"><i class="fas fa-info-circle text-primary"></i> What You'll Get:</h5>
-                <ul class="list-unstyled">
-                    <li class="mb-2"><i class="fas fa-check text-success"></i> Your BMI and health category</li>
-                    <li class="mb-2"><i class="fas fa-check text-success"></i> Daily calorie requirements (TDEE)</li>
-                    <li class="mb-2"><i class="fas fa-check text-success"></i> 5 meals per day plan</li>
-                    <li class="mb-2"><i class="fas fa-check text-success"></i> Personalized nutrition tips</li>
-                    <li class="mb-2"><i class="fas fa-check text-success"></i> ML-powered recommendations</li>
-                </ul>
+
+        <!-- Features Info -->
+        <div class="row g-4 mt-4">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="info-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h6>100% Secure</h6>
+                    <p class="small mb-0">Your data is encrypted and private</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="info-card">
+                    <i class="fas fa-bolt"></i>
+                    <h6>Instant Results</h6>
+                    <p class="small mb-0">Get your plan in seconds</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="info-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h6>Track Progress</h6>
+                    <p class="small mb-0">Monitor your health journey</p>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    /* Progress Bar */
+    .progress-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .progress-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        flex: 0;
+    }
+
+    .progress-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--bg-white);
+        border: 3px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--text-light);
+        transition: var(--transition);
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-step.active .progress-icon {
+        background: linear-gradient(135deg, var(--primary-green), var(--accent-teal));
+        border-color: var(--primary-green);
+        color: white;
+        transform: scale(1.1);
+        box-shadow: var(--shadow-md);
+    }
+
+    .progress-label {
+        font-size: 0.875rem;
+        color: var(--text-light);
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .progress-step.active .progress-label {
+        color: var(--primary-green);
+    }
+
+    .progress-line {
+        height: 3px;
+        flex: 1;
+        background: #e2e8f0;
+        margin: 0 1rem 30px;
+    }
+
+    /* Calculator Card */
+    .calculator-card {
+        background: var(--bg-white);
+        border: none;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .form-step {
+        display: none;
+        animation: fadeIn 0.5s ease;
+    }
+
+    .form-step.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .step-title {
+        color: var(--text-dark);
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--light-green);
+    }
+
+    .form-floating {
+        position: relative;
+    }
+
+    .form-hint {
+        font-size: 0.75rem;
+        color: var(--text-light);
+        margin-top: 0.5rem;
+    }
+
+    .conversion-hint {
+        text-align: center;
+        color: var(--text-light);
+    }
+
+    /* Diet Type Selection */
+    .diet-option {
+        background: var(--bg-white);
+        border: 3px solid #e2e8f0;
+        border-radius: var(--border-radius);
+        padding: 2rem 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+        display: block;
+        height: 100%;
+    }
+
+    .diet-option:hover {
+        border-color: var(--primary-green);
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-check:checked + .diet-option {
+        border-color: var(--primary-green);
+        background: var(--light-green);
+        box-shadow: var(--shadow-md);
+    }
+
+    .diet-icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 1rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        transition: var(--transition);
+    }
+
+    .vegetarian .diet-icon {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    .nonveg .diet-icon {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .vegan .diet-icon {
+        background: #e0f2fe;
+        color: #0284c7;
+    }
+
+    .btn-check:checked + .vegetarian .diet-icon {
+        background: var(--primary-green);
+        color: white;
+    }
+
+    .btn-check:checked + .nonveg .diet-icon {
+        background: #dc2626;
+        color: white;
+    }
+
+    .btn-check:checked + .vegan .diet-icon {
+        background: #0284c7;
+        color: white;
+    }
+
+    /* Info Box */
+    .info-box {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        border-left: 4px solid #f59e0b;
+    }
+
+    .info-box h6 {
+        color: #92400e;
+        font-weight: 700;
+    }
+
+    .info-box p {
+        color: #78350f;
+    }
+
+    /* Info Cards */
+    .info-card {
+        background: var(--bg-white);
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .info-card i {
+        font-size: 2rem;
+        color: var(--primary-green);
+        margin-bottom: 1rem;
+    }
+
+    .info-card h6 {
+        color: var(--text-dark);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-card p {
+        color: var(--text-light);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .progress-container {
+            transform: scale(0.85);
+        }
+
+        .progress-label {
+            font-size: 0.75rem;
+        }
+
+        .diet-option {
+            padding: 1.5rem 1rem;
+        }
+
+        .card-body {
+            padding: 2rem 1.5rem !important;
+        }
+    }
+</style>
+
+<script>
+    function nextStep(step) {
+        // Validate current step
+        const currentStep = document.querySelector('.form-step.active');
+        const inputs = currentStep.querySelectorAll('input[required], select[required]');
+        let isValid = true;
+
+        inputs.forEach(input => {
+            if (!input.value) {
+                isValid = false;
+                input.classList.add('is-invalid');
+            } else {
+                input.classList.remove('is-invalid');
+            }
+        });
+
+        if (!isValid) {
+            alert('Please fill in all required fields');
+            return;
+        }
+
+        // Move to next step
+        document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+        document.querySelector(`.form-step[data-step="${step}"]`).classList.add('active');
+        
+        document.querySelectorAll('.progress-step').forEach(s => s.classList.remove('active'));
+        document.querySelector(`.progress-step[data-step="${step}"]`).classList.add('active');
+
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevStep(step) {
+        document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+        document.querySelector(`.form-step[data-step="${step}"]`).classList.add('active');
+        
+        document.querySelectorAll('.progress-step').forEach(s => s.classList.remove('active'));
+        document.querySelector(`.progress-step[data-step="${step}"]`).classList.add('active');
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Form submission with loading state
+    document.getElementById('dietForm').addEventListener('submit', function(e) {
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.innerHTML = '<span class="loading-spinner me-2"></span> Generating...';
+        submitBtn.disabled = true;
+    });
+
+    // Remove invalid class on input
+    document.querySelectorAll('input, select').forEach(input => {
+        input.addEventListener('input', function() {
+            this.classList.remove('is-invalid');
+        });
+    });
+</script>
 {% endblock %}

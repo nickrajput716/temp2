@@ -1,202 +1,491 @@
 {% extends 'base.html' %}
 
-{% block title %}Home - Smart Diet Recommendation System{% endblock %}
-
 {% block content %}
-<div class="row align-items-center min-vh-75">
-    <div class="col-lg-6 text-white mb-5 mb-lg-0">
-        <h1 class="display-3 fw-bold mb-4">
-            Smart Diet<br>
-            Recommendation<br>
-            System
-        </h1>
-        <p class="lead mb-4">
-            <i class="fas fa-check-circle"></i> AI-Powered Personalized Nutrition Plans<br>
-            <i class="fas fa-check-circle"></i> Veg / Non-Veg / Vegan Options<br>
-            <i class="fas fa-check-circle"></i> Based on Real Kaggle Datasets<br>
-            <i class="fas fa-check-circle"></i> BMI & TDEE Calculations
-        </p>
-        <div class="d-flex gap-3">
-            <a href="{% url 'calculate_diet' %}" class="btn btn-primary btn-lg">
-                <i class="fas fa-calculator"></i> Get Started
-            </a>
-            {% if not user.is_authenticated %}
-            <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg">
-                <i class="fas fa-user-plus"></i> Sign Up Free
-            </a>
-            {% endif %}
-        </div>
-    </div>
-    
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-body p-5">
-                <div class="text-center mb-4">
-                    <i class="fas fa-apple-alt fa-4x text-primary mb-3"></i>
-                    <h2 class="fw-bold">Quick Calculator</h2>
-                    <p class="text-muted">Get instant diet recommendations</p>
+<!-- Hero Section -->
+<section class="hero-section" data-aos="fade-up">
+    <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+            <div class="hero-content">
+                <h1 class="display-3 fw-bold mb-4">
+                    Transform Your Health with 
+                    <span style="background: linear-gradient(135deg, var(--primary-green), var(--accent-teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">AI-Powered</span> 
+                    Diet Plans
+                </h1>
+                <p class="lead mb-4">Get personalized nutrition recommendations tailored to your body metrics, lifestyle, and goals. Powered by advanced machine learning algorithms.</p>
+                <div class="hero-buttons">
+                    <a href="{% url 'calculate_diet' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-rocket"></i> Get Started Now
+                    </a>
+                    <a href="#features" class="btn btn-outline-primary btn-lg ms-3">
+                        <i class="fas fa-info-circle"></i> Learn More
+                    </a>
                 </div>
                 
-                <form action="{% url 'calculate_diet' %}" method="get">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Age</label>
-                            <input type="number" class="form-control" name="age" required min="10" max="100" placeholder="25">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Gender</label>
-                            <select class="form-control" name="gender" required>
-                                <option value="male">Male</option>
-                                <option value="female">Female</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Height (cm)</label>
-                            <input type="number" class="form-control" name="height" required min="100" placeholder="170">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Weight (kg)</label>
-                            <input type="number" class="form-control" name="weight" required min="30" placeholder="70">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Goal</label>
-                            <select class="form-control" name="goal" required>
-                                <option value="lose">Lose Weight</option>
-                                <option value="maintain">Maintain Weight</option>
-                                <option value="gain">Gain Weight</option>
-                            </select>
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Diet Preference</label>
-                            <div class="d-flex gap-3 justify-content-center">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="diet_type" value="veg" id="veg" checked>
-                                    <label class="form-check-label" for="veg">
-                                        <i class="fas fa-leaf text-success"></i> Veg
-                                    </label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="diet_type" value="nonveg" id="nonveg">
-                                    <label class="form-check-label" for="nonveg">
-                                        <i class="fas fa-drumstick-bite text-danger"></i> Non-Veg
-                                    </label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="diet_type" value="vegan" id="vegan">
-                                    <label class="form-check-label" for="vegan">
-                                        <i class="fas fa-seedling text-success"></i> Vegan
-                                    </label>
-                                </div>
+                <div class="hero-stats mt-5">
+                    <div class="row g-4">
+                        <div class="col-4">
+                            <div class="stat-card">
+                                <h3 class="stat-number">10K+</h3>
+                                <p class="stat-label">Happy Users</p>
                             </div>
                         </div>
-                        <div class="col-12">
-                            <button type="submit" class="btn btn-primary w-100 btn-lg">
-                                <i class="fas fa-magic"></i> Generate Diet Plan
-                            </button>
+                        <div class="col-4">
+                            <div class="stat-card">
+                                <h3 class="stat-number">98%</h3>
+                                <p class="stat-label">Success Rate</p>
+                            </div>
                         </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Features Section -->
-<div class="row mt-5 pt-5">
-    <div class="col-12 text-center text-white mb-5">
-        <h2 class="display-5 fw-bold">Why Choose Our System?</h2>
-        <p class="lead">Science-backed nutrition powered by machine learning</p>
-    </div>
-    
-    <div class="col-md-3 mb-4">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <i class="fas fa-database fa-3x text-primary mb-3"></i>
-                <h4>Real Datasets</h4>
-                <p class="text-muted">Based on authentic Kaggle nutrition datasets, not synthetic data</p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-md-3 mb-4">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <i class="fas fa-brain fa-3x text-primary mb-3"></i>
-                <h4>ML Powered</h4>
-                <p class="text-muted">Random Forest algorithms for accurate BMI & calorie predictions</p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-md-3 mb-4">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <i class="fas fa-utensils fa-3x text-primary mb-3"></i>
-                <h4>12 Diet Plans</h4>
-                <p class="text-muted">Veg, Non-Veg & Vegan options for every BMI category</p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-md-3 mb-4">
-        <div class="card h-100">
-            <div class="card-body text-center">
-                <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
-                <h4>Track Progress</h4>
-                <p class="text-muted">Monitor your weight and diet journey over time</p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Dataset Info -->
-<div class="row mt-5">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-body p-4">
-                <h3 class="fw-bold mb-4">
-                    <i class="fas fa-database"></i> Kaggle Datasets Used
-                </h3>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <div class="border-start border-5 border-primary ps-3">
-                            <h5 class="fw-semibold">BMI Dataset</h5>
-                            <p class="small text-muted mb-1">Predicting BMI with health attributes</p>
-                            <a href="https://www.kaggle.com/datasets/yasserh/bmidataset" target="_blank" class="small text-primary">
-                                <i class="fas fa-external-link-alt"></i> kaggle.com/datasets/yasserh/bmidataset
-                            </a>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <div class="border-start border-5 border-success ps-3">
-                            <h5 class="fw-semibold">Obesity Levels Dataset</h5>
-                            <p class="small text-muted mb-1">Lifestyle habits analysis</p>
-                            <a href="https://www.kaggle.com/datasets/ankurbajaj9/obesity-levels" target="_blank" class="small text-success">
-                                <i class="fas fa-external-link-alt"></i> kaggle.com/datasets/ankurbajaj9/obesity-levels
-                            </a>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <div class="border-start border-5 border-warning ps-3">
-                            <h5 class="fw-semibold">Food Nutrition Dataset</h5>
-                            <p class="small text-muted mb-1">Comprehensive nutrition data</p>
-                            <a href="https://www.kaggle.com/datasets/utsavdey1410/food-nutrition-dataset" target="_blank" class="small text-warning">
-                                <i class="fas fa-external-link-alt"></i> kaggle.com/datasets/utsavdey1410/food-nutrition-dataset
-                            </a>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <div class="border-start border-5 border-danger ps-3">
-                            <h5 class="fw-semibold">Diet Recommendations</h5>
-                            <p class="small text-muted mb-1">AI-powered meal planning</p>
-                            <a href="https://www.kaggle.com/datasets/ziya07/diet-recommendations-dataset" target="_blank" class="small text-danger">
-                                <i class="fas fa-external-link-alt"></i> kaggle.com/datasets/ziya07/diet-recommendations-dataset
-                            </a>
+                        <div class="col-4">
+                            <div class="stat-card">
+                                <h3 class="stat-number">50K+</h3>
+                                <p class="stat-label">Diet Plans</p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+        
+        <div class="col-lg-6">
+            <div class="hero-image" data-aos="fade-left" data-aos-delay="200">
+                <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800&q=80" 
+                     alt="Healthy Food" 
+                     class="img-fluid rounded-4 shadow-lg">
+            </div>
+        </div>
     </div>
-</div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section mt-5 pt-5" id="features">
+    <div class="text-center mb-5" data-aos="fade-up">
+        <h2 class="display-4 fw-bold mb-3">Why Choose CT-Build?</h2>
+        <p class="lead text-muted">Intelligent features designed for your health transformation</p>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h4>AI-Powered Analysis</h4>
+                <p>Advanced machine learning algorithms analyze your body metrics to provide accurate recommendations.</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <h4>Personalized Meal Plans</h4>
+                <p>Get customized diet plans based on your preferences - Vegetarian, Non-Veg, or Vegan options.</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h4>Progress Tracking</h4>
+                <p>Monitor your weight, BMI, and calorie intake over time with beautiful visualizations.</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <h4>BMI & TDEE Calculator</h4>
+                <p>Accurate Body Mass Index and Total Daily Energy Expenditure calculations.</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h4>Responsive Design</h4>
+                <p>Access your diet plans anytime, anywhere on any device - desktop, tablet, or mobile.</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h4>Secure & Private</h4>
+                <p>Your health data is encrypted and secure. We prioritize your privacy above all.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works-section mt-5 pt-5">
+    <div class="text-center mb-5" data-aos="fade-up">
+        <h2 class="display-4 fw-bold mb-3">How It Works</h2>
+        <p class="lead text-muted">Get your personalized diet plan in 3 simple steps</p>
+    </div>
+    
+    <div class="row g-5">
+        <div class="col-lg-4" data-aos="fade-right" data-aos-delay="100">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <div class="step-image">
+                    <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400&q=80" 
+                         alt="Enter Details" 
+                         class="img-fluid rounded-3">
+                </div>
+                <h4 class="mt-3">Enter Your Details</h4>
+                <p>Provide your age, height, weight, activity level, and dietary preferences.</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <div class="step-image">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&q=80" 
+                         alt="AI Analysis" 
+                         class="img-fluid rounded-3">
+                </div>
+                <h4 class="mt-3">AI Analysis</h4>
+                <p>Our ML models calculate your BMI, TDEE, and optimal calorie intake instantly.</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-4" data-aos="fade-left" data-aos-delay="300">
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <div class="step-image">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=80" 
+                         alt="Get Results" 
+                         class="img-fluid rounded-3">
+                </div>
+                <h4 class="mt-3">Get Your Plan</h4>
+                <p>Receive a detailed meal plan with breakfast, lunch, dinner, and snacks.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BMI Categories Section -->
+<section class="bmi-categories-section mt-5 pt-5">
+    <div class="text-center mb-5" data-aos="fade-up">
+        <h2 class="display-4 fw-bold mb-3">Understanding BMI Categories</h2>
+        <p class="lead text-muted">Know where you stand and set the right goals</p>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="100">
+            <div class="bmi-card underweight">
+                <div class="bmi-icon">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+                <h5>Underweight</h5>
+                <p class="bmi-range">BMI &lt; 18.5</p>
+                <p class="small">Focus on nutrient-dense foods and healthy weight gain strategies.</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="200">
+            <div class="bmi-card normal">
+                <div class="bmi-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h5>Normal Weight</h5>
+                <p class="bmi-range">BMI 18.5 - 24.9</p>
+                <p class="small">Maintain your healthy weight with balanced nutrition and exercise.</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="300">
+            <div class="bmi-card overweight">
+                <div class="bmi-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h5>Overweight</h5>
+                <p class="bmi-range">BMI 25 - 29.9</p>
+                <p class="small">Gradual weight loss through calorie deficit and increased activity.</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="400">
+            <div class="bmi-card obese">
+                <div class="bmi-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <h5>Obese</h5>
+                <p class="bmi-range">BMI ≥ 30</p>
+                <p class="small">Comprehensive weight management plan with professional guidance.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section mt-5 pt-5" data-aos="fade-up">
+    <div class="cta-card">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h2 class="display-5 fw-bold text-white mb-3">Ready to Transform Your Health?</h2>
+                <p class="lead text-white mb-0">Join thousands of users who have achieved their health goals with CT-Build</p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                <a href="{% url 'calculate_diet' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-arrow-right"></i> Start Your Journey
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Hero Section */
+    .hero-section {
+        padding: 2rem 0;
+    }
+
+    .hero-content h1 {
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .hero-image img {
+        border-radius: 20px;
+        box-shadow: var(--shadow-lg);
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .stat-card {
+        text-align: center;
+        padding: 1.5rem;
+        background: var(--bg-white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary-green), var(--accent-teal));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+    }
+
+    .stat-label {
+        color: var(--text-light);
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    /* Features Section */
+    .feature-card {
+        background: var(--bg-white);
+        padding: 2.5rem;
+        border-radius: var(--border-radius);
+        text-align: center;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+        height: 100%;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1.5rem;
+        background: linear-gradient(135deg, var(--primary-green), var(--accent-teal));
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .feature-card h4 {
+        margin-bottom: 1rem;
+        color: var(--text-dark);
+    }
+
+    .feature-card p {
+        color: var(--text-light);
+        line-height: 1.6;
+    }
+
+    /* How It Works Section */
+    .step-card {
+        text-align: center;
+        position: relative;
+    }
+
+    .step-number {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--primary-green), var(--accent-teal));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: white;
+        margin: 0 auto 1.5rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    .step-image img {
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+    }
+
+    .step-card:hover .step-image img {
+        transform: scale(1.05);
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* BMI Categories */
+    .bmi-card {
+        background: var(--bg-white);
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        text-align: center;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+        height: 100%;
+        border-top: 4px solid;
+    }
+
+    .bmi-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .bmi-card.underweight {
+        border-top-color: #60a5fa;
+    }
+
+    .bmi-card.normal {
+        border-top-color: var(--primary-green);
+    }
+
+    .bmi-card.overweight {
+        border-top-color: #fbbf24;
+    }
+
+    .bmi-card.obese {
+        border-top-color: #ef4444;
+    }
+
+    .bmi-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .underweight .bmi-icon {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .normal .bmi-icon {
+        background: var(--light-green);
+        color: var(--primary-dark-green);
+    }
+
+    .overweight .bmi-icon {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .obese .bmi-icon {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .bmi-range {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: var(--text-dark);
+        margin: 0.5rem 0;
+    }
+
+    /* CTA Section */
+    .cta-card {
+        background: linear-gradient(135deg, var(--primary-green), var(--accent-teal));
+        padding: 4rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .cta-card .btn-light {
+        background: white;
+        color: var(--primary-green);
+        font-weight: 600;
+    }
+
+    .cta-card .btn-light:hover {
+        transform: translateX(5px);
+        box-shadow: var(--shadow-md);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-content h1 {
+            font-size: 2rem;
+        }
+
+        .hero-buttons {
+            flex-direction: column;
+        }
+
+        .hero-buttons .btn {
+            width: 100%;
+        }
+
+        .cta-card {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+        }
+    }
+</style>
 {% endblock %}

@@ -1,93 +1,426 @@
-<!-- register.html -->
 {% extends 'base.html' %}
 
-{% block title %}Register - Smart Diet System{% endblock %}
-
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-body p-5">
-                <div class="text-center mb-4">
-                    <i class="fas fa-user-plus fa-3x text-success mb-3"></i>
-                    <h2 class="fw-bold">Create Account</h2>
-                    <p class="text-muted">Join us and start your health journey</p>
+<div class="row justify-content-center align-items-center min-vh-70 py-5">
+    <div class="col-lg-6 col-md-8">
+        <div class="auth-card" data-aos="zoom-in">
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="fas fa-user-plus"></i>
                 </div>
+                <h2>Create Account</h2>
+                <p>Join CT-Build and start your health transformation journey</p>
+            </div>
+
+            <form method="POST" class="auth-form">
+                {% csrf_token %}
                 
-                <form method="POST">
-                    {% csrf_token %}
-                    
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Username</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-user"></i></span>
-                            {{ form.username }}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="first_name" class="form-label">
+                                <i class="fas fa-user me-2"></i>First Name
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="first_name" 
+                                   name="first_name" 
+                                   placeholder="John" 
+                                   required>
                         </div>
-                        {% if form.username.errors %}
-                            <small class="text-danger">{{ form.username.errors }}</small>
-                        {% endif %}
-                        <small class="text-muted">Required. 150 characters or fewer.</small>
                     </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Password</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                            {{ form.password1 }}
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="last_name" class="form-label">
+                                <i class="fas fa-user me-2"></i>Last Name
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="last_name" 
+                                   name="last_name" 
+                                   placeholder="Doe" 
+                                   required>
                         </div>
-                        {% if form.password1.errors %}
-                            <small class="text-danger">{{ form.password1.errors }}</small>
-                        {% endif %}
-                        <small class="text-muted">Must be at least 8 characters.</small>
                     </div>
-                    
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold">Confirm Password</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                            {{ form.password2 }}
+                </div>
+
+                <div class="form-group">
+                    <label for="username" class="form-label">
+                        <i class="fas fa-at me-2"></i>Username
+                    </label>
+                    <input type="text" 
+                           class="form-control" 
+                           id="username" 
+                           name="username" 
+                           placeholder="johndoe" 
+                           required>
+                    <small class="form-text">Choose a unique username</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">
+                        <i class="fas fa-envelope me-2"></i>Email Address
+                    </label>
+                    <input type="email" 
+                           class="form-control" 
+                           id="email" 
+                           name="email" 
+                           placeholder="john@example.com" 
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password1" class="form-label">
+                        <i class="fas fa-lock me-2"></i>Password
+                    </label>
+                    <div class="password-input-group">
+                        <input type="password" 
+                               class="form-control" 
+                               id="password1" 
+                               name="password1" 
+                               placeholder="Create a strong password" 
+                               required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('password1', 'toggleIcon1')">
+                            <i class="fas fa-eye" id="toggleIcon1"></i>
+                        </button>
+                    </div>
+                    <div class="password-strength mt-2">
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strengthFill"></div>
                         </div>
-                        {% if form.password2.errors %}
-                            <small class="text-danger">{{ form.password2.errors }}</small>
-                        {% endif %}
+                        <small class="strength-text" id="strengthText">Password strength</small>
                     </div>
-                    
-                    <button type="submit" class="btn btn-success w-100 btn-lg mb-3">
-                        <i class="fas fa-user-plus"></i> Create Account
-                    </button>
-                    
-                    <div class="text-center">
-                        <p class="mb-0">Already have an account? 
-                            <a href="{% url 'login' %}" class="text-decoration-none">Login here</a>
-                        </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="password2" class="form-label">
+                        <i class="fas fa-lock me-2"></i>Confirm Password
+                    </label>
+                    <div class="password-input-group">
+                        <input type="password" 
+                               class="form-control" 
+                               id="password2" 
+                               name="password2" 
+                               placeholder="Re-enter your password" 
+                               required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('password2', 'toggleIcon2')">
+                            <i class="fas fa-eye" id="toggleIcon2"></i>
+                        </button>
                     </div>
-                </form>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" id="terms" required>
+                    <label class="form-check-label" for="terms">
+                        I agree to the <a href="#" class="auth-link">Terms of Service</a> and 
+                        <a href="#" class="auth-link">Privacy Policy</a>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 btn-lg mb-3">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </button>
+
+                <div class="auth-footer">
+                    <p class="text-center">Already have an account? 
+                        <a href="{% url 'login' %}" class="auth-link">Sign In</a>
+                    </p>
+                </div>
+            </form>
+
+            <div class="auth-divider">
+                <span>OR</span>
+            </div>
+
+            <div class="social-login">
+                <button class="btn btn-outline-primary w-100 mb-2">
+                    <i class="fab fa-google me-2"></i>Sign up with Google
+                </button>
+                <button class="btn btn-outline-primary w-100">
+                    <i class="fab fa-facebook-f me-2"></i>Sign up with Facebook
+                </button>
             </div>
         </div>
-        
-        <!-- Benefits Card -->
-        <div class="card mt-4">
-            <div class="card-body">
-                <h5 class="fw-bold mb-3"><i class="fas fa-star text-warning"></i> Member Benefits:</h5>
-                <ul class="list-unstyled">
-                    <li class="mb-2"><i class="fas fa-check text-success"></i> Save unlimited diet plans</li>
-                    <li class="mb-2"><i class="fas fa-check text-success"></i> Track weight progress over time</li>
-                    <li class="mb-2"><i class="fas fa-check text-success"></i> View complete history</li>
-                    <li class="mb-2"><i class="fas fa-check text-success"></i> Get personalized recommendations</li>
-                    <li class="mb-2"><i class="fas fa-check text-success"></i> 100% Free forever!</li>
-                </ul>
+
+        <div class="benefits-section mt-4">
+            <h5 class="text-center mb-3" data-aos="fade-up">Why Join CT-Build?</h5>
+            <div class="row g-3">
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="benefit-card">
+                        <i class="fas fa-brain"></i>
+                        <h6>AI-Powered Plans</h6>
+                        <p>Get personalized diet recommendations</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="benefit-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h6>Track Progress</h6>
+                        <p>Monitor your health journey</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="benefit-card">
+                        <i class="fas fa-users"></i>
+                        <h6>Join Community</h6>
+                        <p>Connect with health enthusiasts</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 <style>
-    .form-control {
-        border-left: none;
+    .min-vh-70 {
+        min-height: 70vh;
     }
-    .input-group-text {
-        background: white;
-        border-right: none;
+
+    .auth-card {
+        background: var(--bg-white);
+        border-radius: var(--border-radius);
+        padding: 2.5rem 2rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1.5rem;
+        background: linear-gradient(135deg, var(--primary-green), var(--accent-teal));
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: white;
+        box-shadow: var(--shadow-md);
+    }
+
+    .auth-header h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-header p {
+        color: var(--text-light);
+        margin: 0;
+    }
+
+    .auth-form .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-text {
+        color: var(--text-light);
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .password-input-group {
+        position: relative;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--text-light);
+        cursor: pointer;
+        padding: 0;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+    }
+
+    .password-toggle:hover {
+        color: var(--primary-green);
+    }
+
+    .password-strength {
+        margin-top: 0.5rem;
+    }
+
+    .strength-bar {
+        height: 6px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 0.25rem;
+    }
+
+    .strength-fill {
+        height: 100%;
+        width: 0;
+        transition: all 0.3s ease;
+        border-radius: 10px;
+    }
+
+    .strength-fill.weak {
+        width: 33%;
+        background: #ef4444;
+    }
+
+    .strength-fill.medium {
+        width: 66%;
+        background: #fbbf24;
+    }
+
+    .strength-fill.strong {
+        width: 100%;
+        background: var(--primary-green);
+    }
+
+    .strength-text {
+        font-size: 0.75rem;
+        color: var(--text-light);
+    }
+
+    .auth-footer p {
+        color: var(--text-light);
+        margin: 0;
+    }
+
+    .auth-link {
+        color: var(--primary-green);
+        text-decoration: none;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .auth-link:hover {
+        color: var(--primary-dark-green);
+        text-decoration: underline;
+    }
+
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 2rem 0;
+        color: var(--text-light);
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .auth-divider span {
+        padding: 0 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .social-login .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .benefit-card {
+        background: var(--bg-white);
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        height: 100%;
+    }
+
+    .benefit-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .benefit-card i {
+        font-size: 2rem;
+        color: var(--primary-green);
+        display: block;
+        margin-bottom: 0.75rem;
+    }
+
+    .benefit-card h6 {
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .benefit-card p {
+        font-size: 0.875rem;
+        color: var(--text-light);
+        margin: 0;
+    }
+
+    @media (max-width: 768px) {
+        .auth-card {
+            padding: 2rem 1.5rem;
+        }
     }
 </style>
+
+<script>
+    function togglePassword(inputId, iconId) {
+        const passwordInput = document.getElementById(inputId);
+        const toggleIcon = document.getElementById(iconId);
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.classList.remove('fa-eye');
+            toggleIcon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.classList.remove('fa-eye-slash');
+            toggleIcon.classList.add('fa-eye');
+        }
+    }
+
+    // Password strength checker
+    document.getElementById('password1').addEventListener('input', function(e) {
+        const password = e.target.value;
+        const strengthFill = document.getElementById('strengthFill');
+        const strengthText = document.getElementById('strengthText');
+        
+        let strength = 0;
+        
+        if (password.length >= 8) strength++;
+        if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+        if (password.match(/\d/)) strength++;
+        if (password.match(/[^a-zA-Z\d]/)) strength++;
+        
+        strengthFill.className = 'strength-fill';
+        
+        if (strength < 2) {
+            strengthFill.classList.add('weak');
+            strengthText.textContent = 'Weak password';
+            strengthText.style.color = '#ef4444';
+        } else if (strength < 3) {
+            strengthFill.classList.add('medium');
+            strengthText.textContent = 'Medium strength';
+            strengthText.style.color = '#fbbf24';
+        } else {
+            strengthFill.classList.add('strong');
+            strengthText.textContent = 'Strong password';
+            strengthText.style.color = 'var(--primary-green)';
+        }
+    });
+</script>
 {% endblock %}

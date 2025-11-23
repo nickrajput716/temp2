@@ -1,177 +1,624 @@
 {% extends 'base.html' %}
 
-{% block title %}Your Diet Plan - Smart Diet System{% endblock %}
-
 {% block content %}
-<div class="row">
-    <!-- Health Metrics Sidebar -->
-    <div class="col-lg-4 mb-4">
-        <div class="card sticky-top" style="top: 100px;">
-            <div class="card-body">
-                <h4 class="mb-4">
-                    <i class="fas fa-chart-pie text-primary"></i> Your Health Metrics
-                </h4>
-                
-                <!-- BMI Box -->
-                <div class="metric-box mb-3">
-                    <h3>{{ result.bmi }}</h3>
-                    <p class="mb-0">Body Mass Index</p>
-                </div>
-                
-                <!-- Category Badge -->
-                <div class="text-center mb-3">
-                    <span class="badge-category {{ result.category|lower }}">
-                        {{ result.category }}
-                    </span>
-                </div>
-                
-                <!-- Diet Type -->
-                <div class="alert alert-light text-center mb-3">
-                    <strong>Diet Type:</strong><br>
-                    <span class="diet-badge diet-{{ result.diet_type }} mt-2 d-inline-block">
-                        {% if result.diet_type == 'veg' %}
-                            <i class="fas fa-leaf"></i> Vegetarian
-                        {% elif result.diet_type == 'nonveg' %}
-                            <i class="fas fa-drumstick-bite"></i> Non-Vegetarian
-                        {% else %}
-                            <i class="fas fa-seedling"></i> Vegan
-                        {% endif %}
-                    </span>
-                </div>
-                
-                <hr>
-                
-                <!-- TDEE -->
-                <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded">
-                    <div>
-                        <small class="text-muted d-block">Base Calories (TDEE)</small>
-                        <strong class="fs-4 text-primary">{{ result.tdee }}</strong>
-                        <small class="text-muted">kcal/day</small>
-                    </div>
-                    <i class="fas fa-fire fa-2x text-warning"></i>
-                </div>
-                
-                <!-- Recommended Calories -->
-                <div class="d-flex justify-content-between align-items-center p-3 bg-success bg-opacity-10 rounded">
-                    <div>
-                        <small class="text-muted d-block">Recommended Daily</small>
-                        <strong class="fs-4 text-success">{{ result.recommended_calories }}</strong>
-                        <small class="text-muted">kcal/day</small>
-                    </div>
-                    <i class="fas fa-bullseye fa-2x text-success"></i>
-                </div>
-                
-                <hr class="my-4">
-                
-                <!-- Action Buttons -->
-                <div class="d-grid gap-2">
-                    <a href="{% url 'calculate_diet' %}" class="btn btn-outline-primary">
-                        <i class="fas fa-redo"></i> Calculate Again
-                    </a>
-                    {% if user.is_authenticated %}
-                        <a href="{% url 'dashboard' %}" class="btn btn-primary">
-                            <i class="fas fa-tachometer-alt"></i> Go to Dashboard
-                        </a>
-                    {% else %}
-                        <a href="{% url 'register' %}" class="btn btn-success">
-                            <i class="fas fa-save"></i> Save This Plan
-                        </a>
-                    {% endif %}
+<!-- Success Banner -->
+<div class="success-banner" data-aos="zoom-in">
+    <div class="success-content">
+        <i class="fas fa-check-circle success-icon"></i>
+        <h2 class="mb-2">Your Personalized Diet Plan is Ready!</h2>
+        <p class="mb-0">Based on advanced AI analysis of your health metrics</p>
+    </div>
+</div>
+
+<div class="row g-4 mt-4">
+    <!-- Left Sidebar - Metrics -->
+    <div class="col-lg-4">
+        <!-- BMI Card -->
+        <div class="metric-card" data-aos="fade-right">
+            <div class="metric-header">
+                <i class="fas fa-heartbeat"></i>
+                <h4>Body Mass Index</h4>
+            </div>
+            <div class="bmi-display">
+                <div class="bmi-value">{{ result.bmi }}</div>
+                <div class="bmi-category {{ result.category|lower }}">
+                    <i class="fas fa-circle"></i> {{ result.category }}
                 </div>
             </div>
+            <div class="bmi-scale">
+                <div class="bmi-scale-bar">
+                    <div class="bmi-indicator" style="left: {% if result.bmi < 18.5 %}15%{% elif result.bmi < 25 %}40%{% elif result.bmi < 30 %}65%{% else %}85%{% endif %};"></div>
+                </div>
+                <div class="bmi-labels">
+                    <span>Underweight</span>
+                    <span>Normal</span>
+                    <span>Overweight</span>
+                    <span>Obese</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calorie Card -->
+        <div class="metric-card mt-4" data-aos="fade-right" data-aos-delay="100">
+            <div class="metric-header">
+                <i class="fas fa-fire"></i>
+                <h4>Daily Calories</h4>
+            </div>
+            <div class="calorie-breakdown">
+                <div class="calorie-item">
+                    <div class="calorie-label">Base (TDEE)</div>
+                    <div class="calorie-value">{{ result.tdee }} kcal</div>
+                    <div class="calorie-bar">
+                        <div class="calorie-fill base" style="width: 100%;"></div>
+                    </div>
+                </div>
+                <div class="calorie-item mt-3">
+                    <div class="calorie-label">Recommended</div>
+                    <div class="calorie-value recommended">{{ result.recommended_calories }} kcal</div>
+                    <div class="calorie-bar">
+                        <div class="calorie-fill recommended" style="width: {% widthratio result.recommended_calories result.tdee 100 %}%;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="calorie-info mt-3">
+                <i class="fas fa-info-circle"></i>
+                <span>Adjusted based on your goal</span>
+            </div>
+        </div>
+
+        <!-- Diet Type Card -->
+        <div class="metric-card mt-4" data-aos="fade-right" data-aos-delay="200">
+            <div class="metric-header">
+                <i class="fas fa-leaf"></i>
+                <h4>Diet Preference</h4>
+            </div>
+            <div class="diet-badge-display {{ result.diet_type }}">
+                {% if result.diet_type == 'veg' %}
+                    <i class="fas fa-leaf"></i>
+                    <span>Vegetarian</span>
+                {% elif result.diet_type == 'nonveg' %}
+                    <i class="fas fa-drumstick-bite"></i>
+                    <span>Non-Vegetarian</span>
+                {% else %}
+                    <i class="fas fa-seedling"></i>
+                    <span>Vegan</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons mt-4" data-aos="fade-right" data-aos-delay="300">
+            <a href="{% url 'calculate_diet' %}" class="btn btn-outline-primary w-100 mb-3">
+                <i class="fas fa-redo"></i> Recalculate
+            </a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary w-100">
+                    <i class="fas fa-tachometer-alt"></i> View Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'register' %}" class="btn btn-success w-100">
+                    <i class="fas fa-user-plus"></i> Register to Save
+                </a>
+            {% endif %}
         </div>
     </div>
-    
-    <!-- Diet Plan Main Content -->
+
+    <!-- Right Side - Diet Plan -->
     <div class="col-lg-8">
-        <!-- Diet Plan Card -->
-        <div class="card mb-4">
-            <div class="card-body p-4">
-                <h3 class="mb-4">
-                    <i class="fas fa-utensils text-warning"></i> 
-                    {{ result.diet_plan.title }}
-                </h3>
-                
-                <!-- Daily Meal Plan -->
-                <h5 class="mt-4 mb-3 fw-bold">
-                    <i class="fas fa-clock"></i> Your Daily Meal Plan:
-                </h5>
-                
-                <div class="meals-container">
-                    {% for meal in result.diet_plan.meals %}
-                    <div class="meal-card">
-                        <div class="d-flex align-items-start">
-                            <div class="me-3">
-                                <div class="rounded-circle bg-warning bg-opacity-25 p-2" style="width: 40px; height: 40px;">
-                                    <i class="fas fa-utensils text-warning"></i>
-                                </div>
-                            </div>
-                            <div class="flex-grow-1">
-                                {{ meal }}
-                            </div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-                
-                <!-- Important Tips -->
-                <h5 class="mt-5 mb-3 fw-bold">
-                    <i class="fas fa-lightbulb"></i> Important Tips for Success:
-                </h5>
-                
-                <div class="tips-container">
-                    {% for tip in result.diet_plan.tips %}
-                    <div class="tip-card">
-                        <div class="d-flex align-items-start">
-                            <div class="me-3">
-                                <i class="fas fa-check-circle text-primary fa-lg"></i>
-                            </div>
-                            <div class="flex-grow-1">
-                                <strong>{{ tip }}</strong>
-                            </div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
+        <!-- Plan Header -->
+        <div class="plan-header" data-aos="fade-left">
+            <div class="plan-icon">
+                <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=100&q=80" alt="Diet Plan" class="rounded-circle">
+            </div>
+            <div>
+                <h2 class="plan-title">{{ result.diet_plan.title }}</h2>
+                <p class="plan-subtitle">Customized for your health goals</p>
             </div>
         </div>
-        
-        <!-- Additional Info Card -->
-        <div class="card border-warning">
-            <div class="card-body">
-                <h5 class="text-warning mb-3">
-                    <i class="fas fa-exclamation-triangle"></i> Important Disclaimer
-                </h5>
-                <p class="mb-0">
-                    This is a general recommendation based on your BMI and activity level. 
-                    For personalized medical advice, please consult with a certified 
-                    nutritionist or healthcare professional. Individual needs may vary based 
-                    on medical conditions, medications, and other factors.
-                </p>
+
+        <!-- Meal Plan -->
+        <div class="meals-section mt-4">
+            <div class="section-header" data-aos="fade-left">
+                <i class="fas fa-utensils"></i>
+                <h3>Daily Meal Plan</h3>
+            </div>
+
+            {% for meal in result.diet_plan.meals %}
+            <div class="meal-card" data-aos="fade-left" data-aos-delay="{{ forloop.counter0|add:1|stringformat:'d' }}00">
+                <div class="meal-header">
+                    {% if 'Breakfast' in meal %}
+                        <i class="fas fa-coffee meal-icon breakfast"></i>
+                        <span class="meal-time">Breakfast</span>
+                    {% elif 'Lunch' in meal %}
+                        <i class="fas fa-sun meal-icon lunch"></i>
+                        <span class="meal-time">Lunch</span>
+                    {% elif 'Snack' in meal %}
+                        <i class="fas fa-cookie-bite meal-icon snack"></i>
+                        <span class="meal-time">Snack</span>
+                    {% elif 'Dinner' in meal %}
+                        <i class="fas fa-moon meal-icon dinner"></i>
+                        <span class="meal-time">Dinner</span>
+                    {% endif %}
+                </div>
+                <div class="meal-content">
+                    <p>{{ meal }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Tips Section -->
+        <div class="tips-section mt-4">
+            <div class="section-header" data-aos="fade-left">
+                <i class="fas fa-lightbulb"></i>
+                <h3>Important Tips</h3>
+            </div>
+
+            <div class="tips-grid">
+                {% for tip in result.diet_plan.tips %}
+                <div class="tip-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1|stringformat:'d' }}00">
+                    <div class="tip-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <p>{{ tip }}</p>
+                </div>
+                {% endfor %}
             </div>
         </div>
-        
-        <!-- Share & Save Actions -->
-        <div class="text-center mt-4">
-            {% if not user.is_authenticated %}
-            <div class="alert alert-info">
-                <i class="fas fa-star"></i> 
-                <strong>Want to track your progress?</strong>
-                <a href="{% url 'register' %}" class="alert-link">Create a free account</a> 
-                to save this plan and log your weight over time!
+
+        <!-- Download Section -->
+        <div class="download-section mt-4" data-aos="fade-up">
+            <div class="download-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h5><i class="fas fa-download"></i> Download Your Plan</h5>
+                        <p class="mb-0 small">Get a PDF copy of your personalized diet plan</p>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <button class="btn btn-success">
+                            <i class="fas fa-file-pdf"></i> Download PDF
+                        </button>
+                    </div>
+                </div>
             </div>
-            {% endif %}
         </div>
     </div>
 </div>
 
 <style>
-.meals-container .meal-card:last-child {
-    margin-bottom: 0;
-}
+    /* Success Banner */
+    .success-banner {
+        background: linear-gradient(135deg, var(--primary-green), var(--accent-teal));
+        padding: 3rem 2rem;
+        border-radius: var(--border-radius);
+        text-align: center;
+        box-shadow: var(--shadow-lg);
+        margin-bottom: 2rem;
+    }
 
-.tips-container .tip-card:last-child {
-    margin-bottom: 0;
-}
+    .success-content {
+        color: white;
+    }
+
+    .success-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        animation: scaleIn 0.5s ease;
+    }
+
+    @keyframes scaleIn {
+        from {
+            transform: scale(0);
+        }
+        to {
+            transform: scale(1);
+        }
+    }
+
+    .success-content h2 {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Metric Cards */
+    .metric-card {
+        background: var(--bg-white);
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+    }
+
+    .metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .metric-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--light-green);
+    }
+
+    .metric-header i {
+        font-size: 1.5rem;
+        color: var(--primary-green);
+    }
+
+    .metric-header h4 {
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    /* BMI Display */
+    .bmi-display {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .bmi-value {
+        font-size: 4rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary-green), var(--accent-teal));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+
+    .bmi-category {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .bmi-category.underweight {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .bmi-category.normal {
+        background: var(--light-green);
+        color: var(--primary-dark-green);
+    }
+
+    .bmi-category.overweight {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .bmi-category.obese {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* BMI Scale */
+    .bmi-scale {
+        margin-top: 1.5rem;
+    }
+
+    .bmi-scale-bar {
+        height: 12px;
+        background: linear-gradient(to right, #60a5fa, var(--primary-green), #fbbf24, #ef4444);
+        border-radius: 10px;
+        position: relative;
+        margin-bottom: 0.5rem;
+    }
+
+    .bmi-indicator {
+        position: absolute;
+        top: -8px;
+        transform: translateX(-50%);
+        width: 28px;
+        height: 28px;
+        background: white;
+        border: 3px solid var(--text-dark);
+        border-radius: 50%;
+        box-shadow: var(--shadow-md);
+    }
+
+    .bmi-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--text-light);
+    }
+
+    /* Calorie Breakdown */
+    .calorie-item {
+        margin-bottom: 1rem;
+    }
+
+    .calorie-label {
+        font-size: 0.875rem;
+        color: var(--text-light);
+        margin-bottom: 0.25rem;
+    }
+
+    .calorie-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .calorie-value.recommended {
+        color: var(--primary-green);
+    }
+
+    .calorie-bar {
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .calorie-fill {
+        height: 100%;
+        transition: width 1s ease;
+        border-radius: 10px;
+    }
+
+    .calorie-fill.base {
+        background: linear-gradient(to right, var(--accent-cyan), var(--accent-teal));
+    }
+
+    .calorie-fill.recommended {
+        background: linear-gradient(to right, var(--primary-green), var(--primary-dark-green));
+    }
+
+    .calorie-info {
+        background: var(--light-green);
+        padding: 0.75rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        color: var(--primary-dark-green);
+    }
+
+    .calorie-info i {
+        margin-right: 0.5rem;
+    }
+
+    /* Diet Badge */
+    .diet-badge-display {
+        text-align: center;
+        padding: 2rem;
+        border-radius: 12px;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .diet-badge-display.veg {
+        background: var(--light-green);
+        color: var(--primary-dark-green);
+    }
+
+    .diet-badge-display.nonveg {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .diet-badge-display.vegan {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .diet-badge-display i {
+        font-size: 2rem;
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Plan Header */
+    .plan-header {
+        background: var(--bg-white);
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .plan-icon img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border: 4px solid var(--primary-green);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .plan-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0;
+    }
+
+    .plan-subtitle {
+        color: var(--text-light);
+        margin: 0;
+    }
+
+    /* Section Header */
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--light-green);
+    }
+
+    .section-header i {
+        font-size: 1.5rem;
+        color: var(--primary-green);
+    }
+
+    .section-header h3 {
+        margin: 0;
+        font-size: 1.5rem;
+    }
+
+    /* Meal Cards */
+    .meal-card {
+        background: var(--bg-white);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        border-left: 4px solid var(--primary-green);
+    }
+
+    .meal-card:hover {
+        transform: translateX(5px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .meal-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .meal-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .meal-icon.breakfast {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .meal-icon.lunch {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .meal-icon.snack {
+        background: #e0f2fe;
+        color: #075985;
+    }
+
+    .meal-icon.dinner {
+        background: #f3e8ff;
+        color: #6b21a8;
+    }
+
+    .meal-time {
+        font-weight: 600;
+        font-size: 1.125rem;
+        color: var(--text-dark);
+    }
+
+    .meal-content p {
+        margin: 0;
+        color: var(--text-light);
+        line-height: 1.6;
+    }
+
+    /* Tips Grid */
+    .tips-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1rem;
+    }
+
+    .tip-card {
+        background: var(--bg-white);
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: start;
+        gap: 1rem;
+        transition: var(--transition);
+    }
+
+    .tip-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .tip-icon {
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        background: var(--light-green);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-green);
+        font-size: 1rem;
+    }
+
+    .tip-card p {
+        margin: 0;
+        color: var(--text-light);
+        line-height: 1.5;
+        flex: 1;
+    }
+
+    /* Download Section */
+    .download-card {
+        background: linear-gradient(135deg, var(--light-green), #dcfce7);
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        border: 2px solid var(--primary-green);
+    }
+
+    .download-card h5 {
+        color: var(--primary-dark-green);
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .download-card p {
+        color: var(--text-light);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .success-banner {
+            padding: 2rem 1rem;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+        }
+
+        .success-content h2 {
+            font-size: 1.5rem;
+        }
+
+        .bmi-value {
+            font-size: 3rem;
+        }
+
+        .plan-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .tips-grid {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
 {% endblock %}

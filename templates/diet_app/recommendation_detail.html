@@ -1,32 +1,73 @@
 <!-- recommendation_detail.html -->
+<!-- ========================================== -->
+
 {% extends 'base.html' %}
-{% block title %}Diet Plan Detail{% endblock %}
+
+{% block title %}Diet Plan Details - CT-Build{% endblock %}
+
 {% block content %}
-<div class="row">
-    <div class="col-lg-4">
-        <div class="card">
-            <div class="card-body">
-                <h5>Metrics</h5>
-                <p><strong>BMI:</strong> {{ recommendation.bmi }}</p>
-                <p><strong>Category:</strong> <span class="badge-category {{ recommendation.bmi_category|lower }}">{{ recommendation.bmi_category }}</span></p>
-                <p><strong>TDEE:</strong> {{ recommendation.tdee }} kcal</p>
-                <p><strong>Target:</strong> {{ recommendation.recommended_calories }} kcal</p>
-                <p><strong>Date:</strong> {{ recommendation.created_at|date:"M d, Y" }}</p>
+<div class="container">
+    <div class="mb-4">
+        <a href="{% url 'history' %}" class="btn btn-outline-custom mb-3">
+            <i class="fas fa-arrow-left me-2"></i> Back to History
+        </a>
+        
+        <h1 class="display-5 fw-bold" style="color: var(--dark-green);">
+            Diet Plan Details
+        </h1>
+        <p class="text-muted">Created on {{ recommendation.created_at|date:"F d, Y" }}</p>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card-modern p-4 mb-4">
+                <h4 class="fw-bold mb-3" style="color: var(--dark-green);">Overview</h4>
+                
+                <div class="mb-3">
+                    <div class="text-muted mb-1">BMI</div>
+                    <div class="h3 text-success mb-0">{{ recommendation.bmi }}</div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="text-muted mb-1">Category</div>
+                    <span class="badge bg-success fs-6">{{ recommendation.bmi_category }}</span>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="text-muted mb-1">TDEE</div>
+                    <div class="h4 mb-0">{{ recommendation.tdee }} kcal</div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="text-muted mb-1">Target Calories</div>
+                    <div class="h4 mb-0">{{ recommendation.recommended_calories }} kcal</div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="text-muted mb-1">Diet Type</div>
+                    <div class="fw-bold">{{ recommendation.diet_type|title }}</div>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="col-lg-8">
-        <div class="card">
-            <div class="card-body">
-                <h4>{{ recommendation.diet_plan_title }}</h4>
-                <h5 class="mt-4">Meals:</h5>
-                {% for meal in recommendation.meals %}
-                    <div class="meal-card">{{ meal }}</div>
-                {% endfor %}
-                <h5 class="mt-4">Tips:</h5>
-                {% for tip in recommendation.tips %}
-                    <div class="tip-card">{{ tip }}</div>
-                {% endfor %}
+        
+        <div class="col-lg-8">
+            <div class="card-modern p-4">
+                <h4 class="fw-bold mb-3" style="color: var(--dark-green);">
+                    <i class="fas fa-utensils me-2"></i> Meal Plan
+                </h4>
+                
+                <div class="alert" style="background: var(--light-green); border: none;">
+                    <p class="mb-0">Full meal plan details would be displayed here based on the diet recommendation.</p>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="#" class="btn btn-primary-custom me-2">
+                        <i class="fas fa-download me-2"></i> Download PDF
+                    </a>
+                    <a href="{% url 'calculate_diet' %}" class="btn btn-outline-custom">
+                        <i class="fas fa-sync me-2"></i> Create New Plan
+                    </a>
+                </div>
             </div>
         </div>
     </div>
